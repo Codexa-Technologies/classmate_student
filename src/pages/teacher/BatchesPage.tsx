@@ -1,2 +1,7 @@
-import RoleWorkspacePage from '../RoleWorkspacePage';
-export default function BatchesPage() { return <RoleWorkspacePage title="My batches" description="Create and organise theory, revision and paper batches for the classes you teach." actions={['My batches', 'Create batch', 'Timetable']} />; }
+import { CalendarDays, Clock3, MapPin, Users } from 'lucide-react';
+import { teacherBatches, TeacherPageHeader } from './TeacherUI';
+
+export default function BatchesPage() {
+  return <div className="space-y-5"><TeacherPageHeader eyebrow="Teaching workspace" title="My batches" description="Keep your class schedule and enrolled students organised." action="Create batch" /><div className="grid gap-4 xl:grid-cols-3">{teacherBatches.map(batch => <div key={batch.id} className="surface-card overflow-hidden"><div className="h-1.5" style={{ background: batch.color }} /><div className="p-5"><div className="flex items-start justify-between"><div><span className="status-chip" style={{ color: batch.color, background: `${batch.color}14` }}>{batch.type}</span><h3 className="mt-3 text-base font-black text-slate-900">{batch.name}</h3></div><button className="icon-link"><span>⋯</span></button></div><div className="mt-5 space-y-3 text-xs text-slate-500"><p className="flex items-center gap-2"><CalendarDays size={15} style={{ color: batch.color }} />{batch.schedule}</p><p className="flex items-center gap-2"><MapPin size={15} style={{ color: batch.color }} />{batch.room}</p><p className="flex items-center gap-2"><Users size={15} style={{ color: batch.color }} />{batch.students} students enrolled</p></div><button className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-slate-50 py-3 text-xs font-bold text-indigo-600 hover:bg-indigo-50"><Clock3 size={14} /> View timetable</button></div></div>)}</div></div>;
+}
+

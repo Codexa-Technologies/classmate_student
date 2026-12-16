@@ -48,12 +48,11 @@ function navFor(role: Role, unread: number): NavEntry[] {
   ];
   if (role === 'teacher') return [
     { to: '/dashboard',          icon: LayoutDashboard, label: 'Dashboard' },
-    { to: '/classes',            icon: BookOpen,        label: 'My Classes' },
+    { to: '/teacher/batches',    icon: BookOpen,        label: 'My Batches' },
     { to: '/teacher/students',   icon: Users,           label: 'My Students' },
     { to: '/teacher/attendance', icon: CalendarCheck,   label: 'Attendance' },
     { to: '/teacher/exams',      icon: Award,           label: 'Examinations' },
     { to: '/teacher/materials',  icon: Library,         label: 'Materials' },
-    { to: '/payments',           icon: CreditCard,      label: 'Fees' },
     { to: '/announcements',      icon: Megaphone,       label: 'Announcements', badge: unread },
     { to: '/profile',            icon: UserCircle,      label: 'My Profile' },
   ];
@@ -104,7 +103,7 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
           </div>
           <div>
             <p className="text-slate-900 font-black text-[15px] leading-none">class<span className="text-indigo-600">Mate</span></p>
-            <p className="text-slate-400 text-[9px] tracking-[0.18em] font-semibold mt-0.5">YOUR STUDENT SPACE</p>
+            <p className="text-slate-400 text-[9px] tracking-[0.18em] font-semibold mt-0.5">YOUR CLASS SPACE</p>
           </div>
         </div>
         <button onClick={onClose} className="lg:hidden w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-900 hover:bg-slate-100 transition-colors">
@@ -161,7 +160,7 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
             )}
             <div className="min-w-0">
               <p className="text-slate-900 font-semibold text-sm truncate">{user.name}</p>
-              <p className="text-indigo-500 text-xs">Student · Grade 11 Maths</p>
+              <p className="text-indigo-500 text-xs">{user.role === 'teacher' ? 'Teacher · Grade 11 Maths' : 'Student · Grade 11 Maths'}</p>
             </div>
             <div className="ml-auto w-2 h-2 bg-emerald-400 rounded-full flex-shrink-0" />
           </div>

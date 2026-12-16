@@ -25,6 +25,8 @@ import TeacherStudentsPage from './pages/teacher/StudentsPage';
 import TeacherAttendancePage from './pages/teacher/AttendancePage';
 import TeacherExamsPage from './pages/teacher/ExamsPage';
 import TeacherMaterialsPage from './pages/teacher/MaterialsPage';
+import TeacherDashboardPage from './pages/teacher/TeacherDashboardPage';
+import TeacherProfilePage from './pages/teacher/TeacherProfilePage';
 // Parent
 import ParentChildrenPage from './pages/parent/ChildrenPage';
 import { mockStudent, mockClasses, mockAttendance, mockPayments, mockResults, mockAnnouncements, mockMaterials } from './data/mockData';
@@ -56,14 +58,14 @@ function AppRoutes() {
       <Route path="/login" element={<LoginPage />} />
       <Route path="/" element={<RequireAuth><AppLayout /></RequireAuth>}>
         <Route index element={<Navigate to="/dashboard" replace />} />
-        <Route path="dashboard" element={<DashboardPage />} />
+        <Route path="dashboard" element={role === 'teacher' ? <TeacherDashboardPage /> : <DashboardPage />} />
         <Route path="classes" element={<ClassesPage classes={classOnly} attendance={classAttendance} />} />
         <Route path="attendance" element={<AttendancePage attendance={classAttendance} />} />
         <Route path="payments" element={<PaymentsPage payments={classPayments} onMarkPaid={() => undefined} />} />
         <Route path="materials" element={<MaterialsPage materials={classMaterials} classes={classOnly} />} />
         <Route path="results" element={<ResultsPage results={classResults} />} />
         <Route path="announcements" element={<AnnouncementsPage announcements={classAnnouncements} onMarkRead={() => undefined} onMarkAllRead={() => undefined} />} />
-        <Route path="profile" element={<ProfilePage student={mockStudent} onUpdate={() => undefined} />} />
+        <Route path="profile" element={role === 'teacher' ? <TeacherProfilePage /> : <ProfilePage student={mockStudent} onUpdate={() => undefined} />} />
         {/* Admin */}
         {(role === 'owner' || role === 'cashier') && <>
           <Route path="admin/students" element={<AdminStudentsPage />} />

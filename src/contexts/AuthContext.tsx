@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import type { AuthMe, Role } from '../types';
-import { DEMO_CREDENTIALS, mockStudent } from '../data/mockData';
+import { DEMO_CREDENTIALS, DEMO_TEACHER_CREDENTIALS, mockStudent } from '../data/mockData';
 
 interface AuthCtx {
   user: AuthMe | null;
@@ -14,28 +14,34 @@ interface AuthCtx {
 const Ctx = createContext<AuthCtx>(null!);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser]     = useState<AuthMe | null>(() => localStorage.getItem('cm_student_session') ? makeStudentUser() : null);
-  const [token, setToken]   = useState(() => localStorage.getItem('cm_student_session') || '');
+  const [user, setUser]     = useState<AuthMe | null>(() => localStorage.getItem('cm_session_role') === 'teacher' ? makeTeacherUser() : localStorage.getItem('cm_student_session') ? makeStudentUser() : null);
+  const [token, setToken]   = useState(() => localStorage.getItem('cm_student_session') || localStorage.getItem('cm_teacher_session') || '');
   const [loading] = useState(false);
 
   const refresh = useCallback(async () => {
-    if (localStorage.getItem('cm_student_session')) setUser(makeStudentUser());
+    if (localStorage.getItem('cm_session_role') === 'teacher') setUser(makeTeacherUser());
+    else if (localStorage.getItem('cm_student_session')) setUser(makeStudentUser());
   }, []);
 
   useEffect(() => { refresh(); }, [refresh]);
 
   const login = async (identifier: string, password: string, role?: string) => {
-    if (role && role !== 'student') throw new Error('Only student login is available right now.');
-    const validId = identifier.trim().toLowerCase() === DEMO_CREDENTIALS.id.toLowerCase() || identifier.trim().toLowerCase() === mockStudent.email.toLowerCase();
-    if (!validId || password !== DEMO_CREDENTIALS.password) throw new Error('Student ID or password is incorrect.');
-    const session = 'local-student-session';
-    localStorage.setItem('cm_student_session', session);
+    const selectedRole = role === 'teacher' ? 'teacher' : 'student';
+    const credentials = selectedRole === 'teacher' ? DEMO_TEACHER_CREDENTIALS : DEMO_CREDENTIALS;
+    const validId = identifier.trim().toLowerCase() === credentials.id.toLowerCase() || (selectedRole === 'student' && identifier.trim().toLowerCase() === mockStudent.email.toLowerCase());
+    if (!validId || password !== credentials.password) throw new Error(`${selectedRole === 'teacher' ? 'Teacher email' : 'Student ID'} or password is incorrect.`);
+    const session = `local-${selectedRole}-session`;
+    localStorage.removeItem(selectedRole === 'teacher' ? 'cm_student_session' : 'cm_teacher_session');
+    localStorage.setItem('cm_session_role', selectedRole);
+    localStorage.setItem(selectedRole === 'teacher' ? 'cm_teacher_session' : 'cm_student_session', session);
     setToken(session);
-    setUser(makeStudentUser());
+    setUser(selectedRole === 'teacher' ? makeTeacherUser() : makeStudentUser());
   };
 
   const logout = () => {
     localStorage.removeItem('cm_student_session');
+    localStorage.removeItem('cm_teacher_session');
+    localStorage.removeItem('cm_session_role');
     setToken('');
     setUser(null);
   };
@@ -50,6 +56,14 @@ function makeStudentUser(): AuthMe {
     institute: { id: 'class-01', name: 'Grade 11 Mathematics Class', slug: 'grade-11-maths', phone: '', email: '', address: '', city: 'Colombo', receiptNote: '' },
     student: { ...mockStudent, instituteId: 'class-01', role: 'student', username: mockStudent.studentId, language: 'en', status: 'active', photo: null, createdAt: mockStudent.joinedDate },
     children: [], studentCode: mockStudent.studentId, grade: mockStudent.grade,
+  };
+}
+
+function makeTeacherUser(): AuthMe {
+  return {
+    id: 'teacher-01', role: 'teacher', name: 'Nimal Perera', email: DEMO_TEACHER_CREDENTIALS.id, phone: '071-555-9012', photo: null,
+    institute: { id: 'class-01', name: 'Grade 11 Mathematics Class', slug: 'grade-11-maths', phone: '', email: '', address: '', city: 'Colombo', receiptNote: '' },
+    student: null, children: [], grade: 'Grade 11', stream: 'Mathematics', medium: 'English',
   };
 }
 

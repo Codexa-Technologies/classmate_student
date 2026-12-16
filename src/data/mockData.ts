@@ -1,6 +1,7 @@
 import type { Student, ClassItem, AttendanceRecord, Payment, Result, Announcement, Activity, LearningMaterial } from '../types';
 
 export const DEMO_CREDENTIALS = { id: 'CM2025001', password: 'demo1234' };
+export const DEMO_TEACHER_CREDENTIALS = { id: 'teacher@classmate.lk', password: 'teacher1234' };
 
 export const mockStudent: Student = {
   id: '1',
