@@ -1,0 +1,24 @@
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
+import { ArrowRight, Eye, EyeOff, GraduationCap, LockKeyhole, Sparkles, UserRound } from 'lucide-react';
+import { useAuth } from '../contexts/AuthContext';
+import { DEMO_CREDENTIALS } from '../data/mockData';
+
+export default function LoginPage() {
+  const navigate = useNavigate(); const { login } = useAuth();
+  const [identifier, setIdentifier] = useState(''); const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false); const [error, setError] = useState(''); const [loading, setLoading] = useState(false);
+  const submit = async (event: React.FormEvent) => { event.preventDefault(); setError(''); setLoading(true); try { await login(identifier, password, 'student'); navigate('/dashboard'); } catch (err) { setError(err instanceof Error ? err.message : 'Could not sign in.'); } finally { setLoading(false); } };
+  return <main className="login-page min-h-screen grid lg:grid-cols-[1.05fr_.95fr]">
+    <section className="login-visual relative hidden lg:flex flex-col justify-between overflow-hidden p-12 xl:p-16"><div className="login-orb login-orb-one" /><div className="login-orb login-orb-two" />
+      <div className="relative z-10 flex items-center gap-3"><div className="brand-mark"><GraduationCap size={23} /></div><div><p className="text-white font-black text-xl tracking-tight">class<span>Mate</span></p><p className="text-white/40 text-[10px] uppercase tracking-[.25em]">student space</p></div></div>
+      <div className="relative z-10 max-w-xl"><div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/10 px-3 py-1.5 text-xs text-lime-200"><Sparkles size={13} /> Your learning, in one place</div><h1 className="mt-6 text-5xl xl:text-6xl font-black leading-[1.04] tracking-[-.04em] text-white">Small steps.<br /><span className="text-lime-300">Big progress.</span></h1><p className="mt-6 max-w-md text-base leading-7 text-white/55">Stay on top of your classes, attendance, results and study materials — without the clutter.</p><div className="mt-10 grid grid-cols-3 gap-3 max-w-md">{[['02','Classes'],['92%','Attendance'],['A+','Best grade']].map(([value, label]) => <div key={label} className="rounded-2xl border border-white/10 bg-white/[.07] p-4 backdrop-blur"><p className="text-2xl font-black text-white">{value}</p><p className="mt-1 text-xs text-white/40">{label}</p></div>)}</div></div><p className="relative z-10 text-xs text-white/30">© 2026 classMate · Built for your next win</p>
+    </section>
+    <section className="flex items-center justify-center px-5 py-10 sm:px-10"><motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .45 }} className="w-full max-w-[410px]">
+      <div className="mb-10 flex items-center gap-3 lg:hidden"><div className="brand-mark brand-mark-light"><GraduationCap size={20} /></div><p className="font-black text-xl">class<span className="text-indigo-600">Mate</span></p></div><div className="mb-8"><p className="mb-3 text-sm font-semibold text-indigo-600">WELCOME BACK</p><h2 className="text-4xl font-black tracking-[-.04em] text-slate-950">Ready to learn?</h2><p className="mt-3 text-sm leading-6 text-slate-500">Sign in to your student space and keep moving forward.</p></div>
+      <form onSubmit={submit} className="space-y-5"><label className="block"><span className="form-label">Student ID or email</span><div className="relative"><UserRound className="field-icon" size={18} /><input className="login-input" value={identifier} onChange={e => setIdentifier(e.target.value)} placeholder="e.g. CM2025001" required /></div></label><label className="block"><span className="form-label">Password</span><div className="relative"><LockKeyhole className="field-icon" size={18} /><input className="login-input pr-12" type={showPassword ? 'text' : 'password'} value={password} onChange={e => setPassword(e.target.value)} placeholder="Enter your password" required /><button type="button" onClick={() => setShowPassword(v => !v)} className="password-toggle">{showPassword ? <EyeOff size={18} /> : <Eye size={18} />}</button></div></label>{error && <p className="rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-600">{error}</p>}<button disabled={loading} className="login-submit" type="submit">{loading ? 'Signing you in…' : 'Enter student space'} {!loading && <ArrowRight size={18} />}</button></form>
+      <button type="button" onClick={() => { setIdentifier(DEMO_CREDENTIALS.id); setPassword(DEMO_CREDENTIALS.password); }} className="demo-hint">Use demo account <span>{DEMO_CREDENTIALS.id} · {DEMO_CREDENTIALS.password}</span></button><p className="mt-10 text-center text-xs text-slate-400">Student access only · Need help? Contact your class teacher.</p>
+    </motion.div></section>
+  </main>;
+}
